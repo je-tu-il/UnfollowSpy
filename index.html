@@ -3,68 +3,276 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file:; base-uri 'none'">
-<title>UnfollowSpy</title>
+<meta name="theme-color" content="#f5f4ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c110e" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file: https://fonts.googleapis.com; font-src 'self' file: https://fonts.gstatic.com; img-src 'self' file:; connect-src 'none'; base-uri 'none'">
+<title>UnfollowSpy — Analyse locale Instagram</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="styles.css">
 <script defer src="app.js"></script>
 <link rel="icon" type="image/png" href="./app-icon.png">
 </head>
 <body>
-<header><div class="shell bar"><strong><span class="mark" aria-hidden="true">↔</span> UnfollowSpy</strong><button id="manage" type="button">Pseudos ignorés <span id="ignored-count">0</span></button></div></header>
+<header class="site-header">
+  <div class="shell bar">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 3l4 4-4 4"/>
+          <path d="M20 7H8"/>
+          <path d="M8 21l-4-4 4-4"/>
+          <path d="M4 17h12"/>
+        </svg>
+      </span>
+      <span class="brand-text">UnfollowSpy</span>
+    </div>
+    <button id="manage" class="btn btn-secondary" type="button">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+        <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>
+        <line x1="1" y1="1" x2="23" y2="23"/>
+      </svg>
+      <span>Pseudos ignorés</span>
+      <span id="ignored-count" class="count-pill">0</span>
+    </button>
+  </div>
+</header>
+
 <main class="shell">
-<section class="hero"><h1>Qui vous suit<br>en retour ?</h1><p>Comparez vos abonnés et vos abonnements Instagram. Vos fichiers restent sur cet appareil.</p></section>
-<section class="panel">
-<h2>Importer vos listes</h2>
-<form id="imports">
-<div class="folder-import">
-  <button id="open-folder" type="button">Ouvrir le dossier Instagram</button>
-  <input id="export-folder" type="file" webkitdirectory multiple hidden>
-  <p id="folder-status" role="status">Les listes sont détectées automatiquement dans le dossier et ses sous-dossiers.</p>
-</div>
-<p class="manual-label">Ou choisissez les fichiers manuellement</p>
-<div class="files">
-<label>Abonnés <small>followers_1.json, followers_2.html…</small><input id="followers" type="file" multiple required accept=".html,.htm,.json"></label>
-<label>Abonnements <small>following.json ou following.html</small><input id="following" type="file" multiple required accept=".html,.htm,.json"></label>
-</div>
-<div class="bar actions"><button id="compare" class="primary">Comparer les listes</button><p id="status" role="status"></p></div>
-</form>
-<details class="export-guide">
-  <summary>Où trouver ces fichiers ?</summary>
-  <ol>
-    <li>Ouvrez <a href="https://accountscenter.instagram.com/info_and_permissions/" target="_blank" rel="noopener noreferrer">Vos informations et autorisations</a> dans l’Espace Comptes. Sur mobile, ouvrez votre profil Instagram, appuyez sur le menu ☰, puis sur <strong>Espace Comptes</strong>.</li>
-    <li>Choisissez <strong>Exporter vos informations</strong> (ou <strong>Télécharger vos informations</strong>), créez un export et sélectionnez votre profil Instagram.</li>
-    <li>Choisissez l’export vers votre appareil. Dans les informations à inclure, sélectionnez <strong>Abonnés et abonnements</strong>. Réglez la période sur <strong>Depuis le début</strong> et choisissez <strong>JSON</strong> ou <strong>HTML</strong>.</li>
-    <li>Lancez l’export. Quand Instagram vous avertit qu’il est prêt, revenez sur la même page pour télécharger le ZIP, puis décompressez-le.</li>
-    <li>Cliquez sur <strong>Ouvrir le dossier Instagram</strong> et sélectionnez le dossier décompressé. En import manuel, cherchez le dossier <code>followers_and_following</code> et sélectionnez tous les fichiers <code>followers_*</code> ainsi que le fichier <code>following</code> dans leurs champs respectifs.</li>
-  </ol>
-  <p><a href="https://help.instagram.com/181231772500920/" target="_blank" rel="noopener noreferrer">Consulter l’aide officielle Instagram</a></p>
-</details>
-</section>
-<section id="analysis" hidden>
-<dl class="stats">
-<div><dt>Abonnés</dt><dd id="total-followers"></dd></div>
-<div><dt>Abonnements</dt><dd id="total-following"></dd></div>
-<div><dt>Réciproques</dt><dd id="total-mutual"></dd></div>
-</dl>
-<div class="panel">
-<h2>Résultats</h2>
-<div class="bar switch" role="group" aria-label="Liste de résultats">
-<button type="button" id="not-back" aria-pressed="true">Ne me suivent pas <span></span></button>
-<button type="button" id="not-followed" aria-pressed="false">Je ne les suis pas <span></span></button>
-</div>
-<div class="bar toolbar"><input id="search" type="search" placeholder="Rechercher un pseudo" aria-label="Rechercher un pseudo"><button type="button" id="export">Exporter la liste en CSV</button></div>
-<p id="empty" hidden></p><ul id="accounts"></ul>
-<div class="bar" id="pages" hidden><button id="previous" type="button">Précédent</button><span id="page" aria-live="polite"></span><button id="next" type="button">Suivant</button></div>
-</div>
-</section>
-<p id="feedback" class="toast" role="status" hidden></p>
+  <section class="hero">
+    <div class="trust-pill">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <path d="m9 12 2 2 4-4"/>
+      </svg>
+      <span>100 % local · Aucun envoi vers un serveur</span>
+    </div>
+    <h1>Qui vous suit<br>en retour ?</h1>
+    <p class="hero-lead">Comparez vos abonnés et vos abonnements Instagram à partir de votre export officiel. Vos fichiers ne quittent jamais cet appareil.</p>
+  </section>
+
+  <section class="panel import-panel" aria-labelledby="import-heading">
+    <div class="panel-head">
+      <div>
+        <h2 id="import-heading">Importer vos listes</h2>
+        <p class="panel-sub">Chargez votre dossier décompressé en un clic ou sélectionnez vos fichiers JSON / HTML.</p>
+      </div>
+    </div>
+
+    <form id="imports">
+      <div class="folder-import">
+        <button id="open-folder" class="btn btn-tint" type="button">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+            <path d="M12 11v6"/>
+            <path d="m9 14 3-3 3 3"/>
+          </svg>
+          <span>Ouvrir le dossier Instagram</span>
+        </button>
+        <input id="export-folder" type="file" webkitdirectory multiple hidden>
+        <p id="folder-status" role="status">Les listes sont détectées automatiquement dans le dossier et ses sous-dossiers.</p>
+      </div>
+
+      <div class="divider" role="separator"><span>Ou choisissez les fichiers manuellement</span></div>
+
+      <div class="files">
+        <label class="file-card" for="followers">
+          <span class="file-card-head">
+            <span class="file-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </span>
+            <span class="file-meta">
+              <span class="file-title">Abonnés</span>
+              <small>followers_1.json, followers_2.html…</small>
+            </span>
+          </span>
+          <input id="followers" type="file" multiple required accept=".html,.htm,.json">
+        </label>
+
+        <label class="file-card" for="following">
+          <span class="file-card-head">
+            <span class="file-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="8.5" cy="7" r="4"/>
+                <polyline points="17 11 19 13 23 9"/>
+              </svg>
+            </span>
+            <span class="file-meta">
+              <span class="file-title">Abonnements</span>
+              <small>following.json ou following.html</small>
+            </span>
+          </span>
+          <input id="following" type="file" multiple required accept=".html,.htm,.json">
+        </label>
+      </div>
+
+      <div class="bar actions">
+        <button id="compare" class="btn primary" type="submit">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 16l4-4-4-4"/>
+            <path d="M6 8l-4 4 4 4"/>
+            <path d="m14.5 4-5 16"/>
+          </svg>
+          <span>Comparer les listes</span>
+        </button>
+        <p id="status" role="status"></p>
+      </div>
+    </form>
+
+    <details class="export-guide">
+      <summary>
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <span>Où trouver ces fichiers ?</span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </summary>
+      <div class="guide-body">
+        <ol>
+          <li>Ouvrez <a href="https://accountscenter.instagram.com/info_and_permissions/" target="_blank" rel="noopener noreferrer">Vos informations et autorisations</a> dans l’Espace Comptes. Sur mobile, ouvrez votre profil Instagram, appuyez sur le menu <span class="inline-icon" aria-label="Menu"><svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></span>, puis sur <strong>Espace Comptes</strong>.</li>
+          <li>Choisissez <strong>Exporter vos informations</strong> (ou <strong>Télécharger vos informations</strong>), créez un export et sélectionnez votre profil Instagram.</li>
+          <li>Choisissez l’export vers votre appareil. Dans les informations à inclure, sélectionnez <strong>Abonnés et abonnements</strong>. Réglez la période sur <strong>Depuis le début</strong> et choisissez <strong>JSON</strong> ou <strong>HTML</strong>.</li>
+          <li>Lancez l’export. Quand Instagram vous avertit qu’il est prêt, revenez sur la même page pour télécharger le ZIP, puis décompressez-le.</li>
+          <li>Cliquez sur <strong>Ouvrir le dossier Instagram</strong> et sélectionnez le dossier décompressé. En import manuel, cherchez le dossier <code>followers_and_following</code> et sélectionnez tous les fichiers <code>followers_*</code> ainsi que le fichier <code>following</code> dans leurs champs respectifs.</li>
+        </ol>
+        <p class="guide-link">
+          <a href="https://help.instagram.com/181231772500920/" target="_blank" rel="noopener noreferrer">
+            <span>Consulter l’aide officielle Instagram</span>
+            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+              <polyline points="15 3 21 3 21 9"/>
+              <line x1="10" y1="14" x2="21" y2="3"/>
+            </svg>
+          </a>
+        </p>
+      </div>
+    </details>
+  </section>
+
+  <section id="analysis" hidden aria-labelledby="results-heading">
+    <dl class="stats">
+      <div class="stat-card">
+        <dt>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <span>Abonnés</span>
+        </dt>
+        <dd id="total-followers"></dd>
+      </div>
+      <div class="stat-card">
+        <dt>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="8.5" cy="7" r="4"/>
+            <line x1="20" y1="8" x2="20" y2="14"/>
+            <line x1="23" y1="11" x2="17" y2="11"/>
+          </svg>
+          <span>Abonnements</span>
+        </dt>
+        <dd id="total-following"></dd>
+      </div>
+      <div class="stat-card stat-card-mutual">
+        <dt>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 1l4 4-4 4"/>
+            <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+            <path d="M7 23l-4-4 4-4"/>
+            <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+          </svg>
+          <span>Réciproques</span>
+        </dt>
+        <dd id="total-mutual"></dd>
+      </div>
+    </dl>
+
+    <div class="panel results-panel">
+      <div class="results-header">
+        <h2 id="results-heading">Résultats</h2>
+        <div class="bar switch" role="group" aria-label="Liste de résultats">
+          <button type="button" id="not-back" aria-pressed="true">Ne me suivent pas <span class="tab-count"></span></button>
+          <button type="button" id="not-followed" aria-pressed="false">Je ne les suis pas <span class="tab-count"></span></button>
+        </div>
+      </div>
+
+      <div class="bar toolbar">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input id="search" type="search" placeholder="Rechercher un pseudo" aria-label="Rechercher un pseudo">
+        </div>
+        <button type="button" id="export" class="btn btn-secondary">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Exporter la liste en CSV</span>
+        </button>
+      </div>
+
+      <p id="empty" hidden></p>
+      <ul id="accounts"></ul>
+
+      <div class="bar pagination" id="pages" hidden>
+        <button id="previous" type="button">
+          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+          <span>Précédent</span>
+        </button>
+        <span id="page" aria-live="polite"></span>
+        <button id="next" type="button">
+          <span>Suivant</span>
+          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <p id="feedback" class="toast" role="status" hidden></p>
 </main>
+
 <dialog id="ignored-dialog" aria-labelledby="ignored-title">
-<form class="bar dialog-head" method="dialog"><h2 id="ignored-title">Pseudos ignorés</h2><button>Fermer</button></form>
-<p>Les comptes ignorés sont masqués dans les résultats.</p>
-<form id="legacy-form"><label>Importer une ancienne liste <input id="legacy" type="file" required accept=".txt,text/plain"></label><button>Importer</button></form>
-<p id="ignored-status" role="status"></p>
-<ul id="ignored-list"></ul>
+  <form class="bar dialog-head" method="dialog">
+    <h2 id="ignored-title">Pseudos ignorés</h2>
+    <button class="btn-close" aria-label="Fermer la fenêtre">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"/>
+        <line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+      <span>Fermer</span>
+    </button>
+  </form>
+  <p class="dialog-lead">Les comptes ignorés sont masqués dans les résultats.</p>
+  <form id="legacy-form">
+    <label for="legacy">Importer une ancienne liste (.txt)
+      <input id="legacy" type="file" required accept=".txt,text/plain">
+    </label>
+    <button class="btn primary">Importer</button>
+  </form>
+  <p id="ignored-status" role="status"></p>
+  <ul id="ignored-list"></ul>
 </dialog>
 </body>
 </html>

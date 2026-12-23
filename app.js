@@ -104,10 +104,34 @@ function feedback(message) {
   feedbackTimeout = setTimeout(() => { target.hidden = true; }, 4000);
 }
 
-function action(label, run) {
+function svgIcon(paths) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "icon-xs");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML = paths;
+  return svg;
+}
+
+const ICONS = {
+  copy: '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  ignore: '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>',
+  restore: '<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>',
+};
+
+function action(label, run, { icon, className } = {}) {
   const button = document.createElement("button");
   button.type = "button";
-  button.textContent = label;
+  if (className) button.className = className;
+  if (icon) button.append(svgIcon(icon));
+  const text = document.createElement("span");
+  text.textContent = label;
+  button.append(text);
   button.addEventListener("click", run);
   return button;
 }
@@ -134,7 +158,7 @@ function renderIgnored() {
     row.append(label, action("Rétablir", () => {
       ignored.delete(name);
       saveIgnored("@" + name + " rétabli.");
-    }));
+    }, { icon: ICONS.restore }));
     return row;
   }));
 }
@@ -158,10 +182,10 @@ function renderAccount(name) {
     } catch {
       feedback("Copie indisponible. Vous pouvez sélectionner le pseudo.");
     }
-  }), action("Ignorer", () => {
+  }, { icon: ICONS.copy }), action("Ignorer", () => {
     ignored.add(name);
     saveIgnored("@" + name + " ignoré.");
-  }));
+  }, { icon: ICONS.ignore, className: "btn-ignore" }));
   return row;
 }
 
